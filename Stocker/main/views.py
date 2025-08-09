@@ -10,6 +10,11 @@ from datetime import date, timedelta
 from django.core.mail import EmailMessage
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.db import transaction, IntegrityError
+from django.contrib.auth.models import User
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+
 
 # Create your views here.
 
@@ -47,6 +52,72 @@ def dashboard_view(request):
         'data': data,
     })
     
+def signup_view(request):
+    if request.method == "POST":
+        username   = (request.POST.get("username") or "").strip()
+        first_name = (request.POST.get("first_name") or "").strip()
+        last_name  = (request.POST.get("last_name") or "").strip()
+        email      = (request.POST.get("email") or "").strip().lower()
+        password1  = request.POST.get("password1") or ""
+        password2  = request.POST.get("password2") or ""
+
+        field_errors = {}
+
+        if not username:
+            field_errors["username"] = "Username is required."
+        if not email:
+            field_errors["email"] = "Email is required."
+        if not password1 or not password2:
+            field_errors["password1"] = "Password is required."
+        elif password1 != password2:
+            field_errors["password2"] = "Passwords do not match."
+
+        if email:
+            try:
+                validate_email(email)
+            except ValidationError:
+                field_errors["email"] = "Enter a valid email address."
+
+        if username and User.objects.filter(username__iexact=username).exists():
+            field_errors["username"] = "This username is already taken."
+        if email and User.objects.filter(email__iexact=email).exists():
+            field_errors["email"] = "This email is already in use."
+            
+
+        if field_errors:
+            messages.error(request, "Please fix the highlighted fields.")
+            context = {
+                "errors": field_errors,
+                "values": {
+                    "username": username,
+                    "first_name": first_name,
+                    "last_name": last_name,
+                    "email": email,
+                }
+            }
+            return render(request, "main/signup.html", context)
+
+        try:
+            with transaction.atomic():
+                new_user = User.objects.create_user(
+                    username=username,
+                    password=password1,
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                )
+                new_user.save()
+
+            messages.success(request, "Account created successfully. Please sign in.")
+            return redirect("main:login")
+
+        except IntegrityError:
+            messages.error(request, "Could not create the user. Please try again.")
+            return render(request, "main/signup.html", {})
+
+    return render(request, "main/signup.html", {})
+
+    
 
 def login_view(request):
     if request.method == "POST":
@@ -61,7 +132,7 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    return redirect("main:login")
+    return redirect("main:landing")
 
 
 
