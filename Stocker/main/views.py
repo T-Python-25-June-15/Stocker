@@ -198,6 +198,7 @@ def alerts_view(request):
 
     alert_items = list(alert_dict.values())
     
+    can_notify_admin = request.user.is_authenticated and not request.user.has_perm("inventory.delete_product")#if employee in short
 
     if request.method == "POST":
         sent = send_inventory_alert_email()  
@@ -210,4 +211,5 @@ def alerts_view(request):
  
     return render(request, 'main/alerts.html', {
         'items': alert_items,
+        'can_notify_admin': can_notify_admin,
     })

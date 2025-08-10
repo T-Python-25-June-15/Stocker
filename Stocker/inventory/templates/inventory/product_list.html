@@ -1,15 +1,32 @@
 {% extends "main/base.html" %}
+{% load static %}
 {% block title %}Products{% endblock %}
 {% block content %}
 
 <div class="flex justify-between items-center mb-10">
   <h1 class="text-3xl font-bold text-pink-500"> Products Overview</h1>
-  <a href="{% url 'inventory:product_add' %}" class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition-all">
-    + Add Product
-  </a>
+  <div class="flex items-center gap-2">
+    {% if perms.inventory.delete_product %}
+      <a href="{% url 'inventory:products_csv_export' %}"
+         class="bg-white border px-4 py-2 rounded-lg shadow hover:bg-pink-50 transition text-sm">
+        ⬇ Export CSV
+      </a>
+      <a href="{% url 'inventory:products_csv_import' %}"
+         class="bg-white border px-4 py-2 rounded-lg shadow hover:bg-pink-50 transition text-sm">
+        ⬆ Import CSV
+      </a>
+    {% endif %}
+  
+    {% if perms.inventory.add_product %}
+      <a href="{% url 'inventory:product_add' %}" class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">
+        + Add Product
+      </a>
+    {% endif %}
+  </div>
+
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
   <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
     <p class="text-sm text-gray-500">Total Products</p>
     <h2 class="text-3xl font-bold text-pink-400">{{ total_products }}</h2>
@@ -29,7 +46,9 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
   {% for product in recent_products %}
   <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition p-6 text-center">
-    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="h-24 w-24 mx-auto object-cover rounded mb-3 border">
+    <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default_product.jpg' %}{% endif %}" 
+    alt="{{ product.name }}" 
+    class="h-24 w-24 mx-auto object-cover rounded mb-3 border">
     <h3 class="font-bold text-lg text-gray-800">{{ product.name }}</h3>
     <p class="text-sm text-gray-500">{{ product.category.name }}</p>
     <p class="text-pink-500 font-semibold mt-1">{{ product.price }} SAR</p>
@@ -64,7 +83,8 @@
     <tbody>
       {% for product in products %}
       <tr class="border-b hover:bg-pink-50">
-        <td class="p-3"><img src="{{ product.image.url }}" class="h-10 w-10 rounded object-cover"></td>
+        <td class="p-3"><img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default_product.jpg' %}{% endif %}"
+          class="h-10 w-10 rounded object-cover"></td>
         <td class="p-3 font-semibold"><a href="{% url 'inventory:product_detail' product.pk %}" class="text-pink-500 hover:underline">{{ product.name }}</a></td>
         <td class="p-3">{{ product.category.name }}</td>
         <!-- <td class="p-3">{{ product.stock_quantity }}</td> -->
@@ -82,8 +102,13 @@
     
         <td class="p-3">{{ product.price }} SAR</td>
         <td class="p-3 space-x-2">
-          <a href="{% url 'inventory:product_edit' product.pk %}" class="text-blue-500 hover:underline">Edit</a>
-          <a href="{% url 'inventory:product_delete' product.pk %}" class="text-red-500 hover:underline">Delete</a>
+          {% if perms.inventory.change_product %}
+            <a href="{% url 'inventory:product_edit' product.pk %}" class="text-blue-500 hover:underline">Edit</a>
+          {% endif %}
+        
+          {% if perms.inventory.delete_product %}
+            <a href="{% url 'inventory:product_delete' product.pk %}" class="text-red-500 hover:underline">Delete</a>
+          {% endif %}
         </td>
       </tr>
       {% empty %}

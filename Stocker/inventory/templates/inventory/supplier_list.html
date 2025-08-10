@@ -1,0 +1,160 @@
+{% extends "main/base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-3xl font-bold text-pink-500">Suppliers</h1>
+  {% if perms.inventory.add_supplier %}
+    <a href="{% url 'inventory:supplier_add' %}" class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">
+      + Add Supplier
+    </a>
+  {% endif %}
+</div>
+
+<!-- KPI cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Total Suppliers</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ kpi.total_suppliers }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Suppliers with Low Stock</p>
+    <h2 class="text-3xl font-bold text-red-400">{{ kpi.with_low_stock }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Products Linked to Suppliers</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ kpi.total_products_linked }}</h2>
+  </div>
+</div>
+
+<!-- my chart -->
+{% if suppliers %}
+<div class="bg-white p-6 rounded-xl shadow mb-10">
+  <div class="flex items-center justify-between">
+    <h3 class="text-lg font-semibold text-pink-500">
+      Stock by Supplier (page {{ suppliers.number }})
+    </h3>
+    <span class="text-xs text-gray-500">Totals vs Low-Stock items</span>
+  </div>
+  <div class="mt-4" style="height:320px">
+    <canvas id="suppliersBarChart"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  const supLabels = JSON.parse('{{ chart_labels_json|escapejs }}');
+  const supTotal  = JSON.parse('{{ chart_total_json|escapejs }}');
+  const supLow    = JSON.parse('{{ chart_low_json|escapejs }}');
+
+  if (Array.isArray(supLabels) && supLabels.length) {
+    const ctx = document.getElementById('suppliersBarChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: supLabels,
+        datasets: [
+          { label: 'Total Stock', data: supTotal, backgroundColor: '#FADADD', borderColor: '#F4A3B4', borderWidth: 1, borderRadius: 6, maxBarThickness: 40 },
+          { label: 'Low-Stock Products', data: supLow, backgroundColor: '#FCA5A5', borderColor: '#F87171', borderWidth: 1, borderRadius: 6, maxBarThickness: 40 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxRotation: 40,
+              callback: (v,i) => (supLabels[i]||'').length>16 ? (supLabels[i].slice(0,16)+'…') : supLabels[i]
+            }
+          },
+          y: { beginAtZero: true, grid: { color: '#f8e6ea' } }
+        }
+      }
+    });
+  }
+</script>
+
+
+<!-- my chart -->
+
+<!-- Search -->
+<form method="get" class="flex flex-col sm:flex-row items-center gap-3 mb-8">
+  <input name="q" value="{{ q }}" placeholder="Search supplier by name, email, phone..."
+         class="flex-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-pink-300 transition">
+  <button class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">Search</button>
+  <a href="{% url 'inventory:supplier_list' %}" class="text-sm text-gray-500 hover:underline">Reset</a>
+</form>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for s in suppliers %}
+    <div class="bg-white rounded-xl shadow hover:shadow-lg transition p-6">
+      <div class="flex items-center gap-4">
+        {% if s.logo %}
+          <img src="{{ s.logo.url }}" alt="{{ s.name }}" class="h-14 w-14 rounded object-cover border">
+        {% else %}
+          <div class="h-14 w-14 rounded bg-pink-100 flex items-center justify-center text-pink-500 font-bold">S</div>
+        {% endif %}
+        <div>
+          <a href="{% url 'inventory:supplier_detail' s.pk %}" class="text-lg font-semibold text-gray-800 hover:underline">
+            {{ s.name }}
+          </a>
+          <p class="text-sm text-gray-500">{{ s.email }}</p>
+          <p class="text-sm text-gray-500">{{ s.phone }}</p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+        <span class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full">Products: {{ s.product_count }}</span>
+        <span class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full">Total Stock: {{ s.total_stock }}</span>
+        <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full">Low Stock: {{ s.low_stock_count }}</span>
+      </div>
+
+      <div class="mt-4 flex items-center gap-3">
+        {% if s.website %}
+          <a href="{{ s.website }}" target="_blank" class="text-pink-500 hover:underline text-sm">Website</a>
+        {% endif %}
+        <a href="mailto:{{ s.email }}" class="text-pink-500 hover:underline text-sm">Email</a>
+        <a href="tel:{{ s.phone }}" class="text-pink-500 hover:underline text-sm">Call</a>
+      </div>
+
+      <div class="mt-5 flex items-center gap-3">
+        <a href="{% url 'inventory:supplier_detail' s.pk %}" class="px-3 py-1 text-sm bg-white border rounded hover:bg-pink-50">View</a>
+
+        {% if perms.inventory.change_supplier %}
+          <a href="{% url 'inventory:supplier_edit' s.pk %}" class="px-3 py-1 text-sm bg-white border rounded hover:bg-pink-50">Edit</a>
+        {% endif %}
+
+        {% if perms.inventory.delete_supplier %}
+          <a href="{% url 'inventory:supplier_delete' s.pk %}" class="px-3 py-1 text-sm text-red-600 border border-red-200 rounded hover:bg-red-50">Delete</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-gray-500">No suppliers found.</p>
+  {% endfor %}
+</div>
+
+<!-- Pagination using paginator -->
+<div class="mt-10">
+  <div class="flex justify-center items-center gap-2 text-sm">
+    {% if suppliers.has_previous %}
+      <a href="?{% if q %}q={{ q }}&{% endif %}page={{ suppliers.previous_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">← Previous</a>
+    {% endif %}
+
+    {% for num in suppliers.paginator.page_range %}
+      {% if suppliers.number == num %}
+        <span class="px-4 py-2 bg-pink-400 text-white rounded shadow">{{ num }}</span>
+      {% elif num > suppliers.number|add:"-2" and num < suppliers.number|add:"2" %}
+        <a href="?{% if q %}q={{ q }}&{% endif %}page={{ num }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if suppliers.has_next %}
+      <a href="?{% if q %}q={{ q }}&{% endif %}page={{ suppliers.next_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">Next →</a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

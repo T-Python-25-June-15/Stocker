@@ -1,0 +1,23 @@
+{% extends "main/base.html" %}
+{% block title %}{{ title|default:"Category" }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-pink-500 mb-6">{{ title|default:"Category" }}</h1>
+
+<form method="post" class="bg-white p-6 rounded-xl shadow max-w-xl">
+  {% csrf_token %}
+  <div class="grid grid-cols-1 gap-4">
+    <div>
+      <label class="text-sm text-gray-600">Name</label>
+      {{ form.name }}
+      {% if form.name.errors %}
+        <p class="text-sm text-red-500 mt-1">{{ form.name.errors.0 }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <button class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">Save</button>
+    <a href="{% url 'inventory:category_list' %}" class="ml-2 text-gray-500 hover:underline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

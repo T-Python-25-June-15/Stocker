@@ -1,0 +1,87 @@
+{% extends "main/base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-3xl font-bold text-pink-500">{{ category.name }}</h1>
+  <div class="flex gap-2">
+    {% if perms.inventory.change_category %}
+      <a href="{% url 'inventory:category_edit' category.pk %}" class="px-4 py-2 bg-white border rounded hover:bg-pink-50">Edit</a>
+    {% endif %}
+    {% if perms.inventory.delete_category %}
+      <a href="{% url 'inventory:category_delete' category.pk %}" class="px-4 py-2 bg-white border border-red-200 text-red-600 rounded hover:bg-red-50">Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+  <div class="bg-white p-6 rounded-xl shadow">
+    <p class="text-sm text-gray-500">Products</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ category.product_count }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow">
+    <p class="text-sm text-gray-500">Total Stock</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ category.total_stock }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow">
+    <p class="text-sm text-gray-500">Low Stock</p>
+    <h2 class="text-3xl font-bold text-red-400">{{ category.low_stock_count }}</h2>
+  </div>
+</div>
+
+<!-- products in this category -->
+<div class="bg-white p-6 rounded-xl shadow">
+  <h3 class="text-lg font-semibold text-pink-500 mb-4">Products in {{ category.name }}</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead>
+        <tr class="bg-pink-100 text-gray-700">
+          <th class="p-3">Name</th>
+          <th class="p-3">Stock</th>
+          <th class="p-3">Status</th>
+          <th class="p-3">Price</th>
+          <th class="p-3">Suppliers</th>
+          <th class="p-3">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr class="border-b hover:bg-pink-50">
+            <td class="p-3">
+              <a href="{% url 'inventory:product_detail' p.pk %}" class="text-pink-600 hover:underline">{{ p.name }}</a>
+            </td>
+            <td class="p-3">{{ p.stock_quantity }}</td>
+            <td class="p-3">
+              {% if p.stock_quantity == 0 %}
+                <span class="text-red-500 font-semibold">Out of Stock</span>
+              {% elif p.stock_quantity < 10 %}
+                <span class="text-yellow-500 font-semibold">Low Stock</span>
+              {% else %}
+                <span class="text-green-600 font-semibold">In Stock</span>
+              {% endif %}
+            </td>
+            <td class="p-3">{{ p.price }} SAR</td>
+            <td class="p-3">
+              {% for s in p.suppliers.all %}
+                <a href="{% url 'inventory:supplier_detail' s.pk %}" class="text-sm text-gray-700 hover:underline">{{ s.name }}</a>{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                <span class="text-gray-400">—</span>
+              {% endfor %}
+            </td>
+            <td class="p-3 space-x-2">
+              {% if perms.inventory.change_product %}
+                <a href="{% url 'inventory:product_edit' p.pk %}" class="text-blue-500 hover:underline">Edit</a>
+              {% endif %}
+              {% if perms.inventory.delete_product %}
+                <a href="{% url 'inventory:product_delete' p.pk %}" class="text-red-500 hover:underline">Delete</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="p-3 text-center text-gray-400">No products in this category.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
