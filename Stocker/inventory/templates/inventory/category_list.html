@@ -1,0 +1,139 @@
+{% extends "main/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-3xl font-bold text-pink-500">Categories</h1>
+  {% if perms.inventory.add_category %}
+    <a href="{% url 'inventory:category_add' %}" class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">
+      + Add Category
+    </a>
+  {% endif %}
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Total Categories</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ kpi.total_categories }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Categories with Low Stock</p>
+    <h2 class="text-3xl font-bold text-red-400">{{ kpi.with_low_stock }}</h2>
+  </div>
+  <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">
+    <p class="text-sm text-gray-500">Total Products</p>
+    <h2 class="text-3xl font-bold text-pink-400">{{ kpi.total_products }}</h2>
+  </div>
+</div>
+
+
+{% if categories %}
+<div class="bg-white p-6 rounded-xl shadow mb-10">
+  <div class="flex items-center justify-between">
+    <h3 class="text-lg font-semibold text-pink-500">
+      Products by Category (page {{ categories.number }})
+    </h3>
+    <span class="text-xs text-gray-500">Products vs Low-Stock</span>
+  </div>
+  <div class="mt-4" style="height:320px">
+    <canvas id="categoryBarChart"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  const catLabels = JSON.parse('{{ chart_labels_json|escapejs }}');
+  const catProducts = JSON.parse('{{ chart_products_json|escapejs }}');
+  const catLow = JSON.parse('{{ chart_low_json|escapejs }}');
+
+  if (Array.isArray(catLabels) && catLabels.length) {
+    const ctx = document.getElementById('categoryBarChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: catLabels,
+        datasets: [
+          { label: 'Products', data: catProducts, backgroundColor: '#FADADD', borderColor: '#F4A3B4', borderWidth: 1, borderRadius: 6, maxBarThickness: 40 },
+          { label: 'Low-Stock Products', data: catLow, backgroundColor: '#FCA5A5', borderColor: '#F87171', borderWidth: 1, borderRadius: 6, maxBarThickness: 40 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxRotation: 40,
+              callback: (v,i) => (catLabels[i]||'').length>16 ? (catLabels[i].slice(0,16)+'…') : catLabels[i]
+            }
+          },
+          y: { beginAtZero: true, grid: { color: '#f8e6ea' } }
+        }
+      }
+    });
+  }
+</script>
+
+<!-- Search -->
+<form method="get" class="flex flex-col sm:flex-row items-center gap-3 mb-8">
+  <input name="q" value="{{ q }}" placeholder="Search category by name..."
+         class="flex-1 p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-pink-300 transition">
+  <button class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">Search</button>
+  <a href="{% url 'inventory:category_list' %}" class="text-sm text-gray-500 hover:underline">Reset</a>
+</form>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for c in categories %}
+    <div class="bg-white rounded-xl shadow hover:shadow-lg transition p-6">
+      <div class="flex items-center justify-between">
+        <a href="{% url 'inventory:category_detail' c.pk %}" class="text-lg font-semibold text-gray-800 hover:underline">
+          {{ c.name }}
+        </a>
+        <span class="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded-full">
+          {{ c.product_count }} products
+        </span>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+        <span class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full">Total Stock: {{ c.total_stock }}</span>
+        <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full">Low Stock: {{ c.low_stock_count }}</span>
+      </div>
+
+      <div class="mt-5 flex items-center gap-3">
+        <a href="{% url 'inventory:category_detail' c.pk %}" class="px-3 py-1 text-sm bg-white border rounded hover:bg-pink-50">View</a>
+
+        {% if perms.inventory.change_category %}
+          <a href="{% url 'inventory:category_edit' c.pk %}" class="px-3 py-1 text-sm bg-white border rounded hover:bg-pink-50">Edit</a>
+        {% endif %}
+
+        {% if perms.inventory.delete_category %}
+          <a href="{% url 'inventory:category_delete' c.pk %}" class="px-3 py-1 text-sm text-red-600 border border-red-200 rounded hover:bg-red-50">Delete</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-gray-500">No categories found.</p>
+  {% endfor %}
+</div>
+
+
+<div class="mt-10">
+  <div class="flex justify-center items-center gap-2 text-sm">
+    {% if categories.has_previous %}
+      <a href="?{% if q %}q={{ q }}&{% endif %}page={{ categories.previous_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">← Previous</a>
+    {% endif %}
+    {% for num in categories.paginator.page_range %}
+      {% if categories.number == num %}
+        <span class="px-4 py-2 bg-pink-400 text-white rounded shadow">{{ num }}</span>
+      {% elif num > categories.number|add:"-2" and num < categories.number|add:"2" %}
+        <a href="?{% if q %}q={{ q }}&{% endif %}page={{ num }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if categories.has_next %}
+      <a href="?{% if q %}q={{ q }}&{% endif %}page={{ categories.next_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-pink-100">Next →</a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

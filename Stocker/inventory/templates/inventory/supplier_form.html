@@ -1,0 +1,40 @@
+{% extends "main/base.html" %}
+{% load widget_tweaks %}
+{% block title %}{{ title|default:"Supplier" }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold text-pink-500 mb-6">{{ title|default:"Supplier" }}</h1>
+
+{% with input_classes="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-pink-300 transition" %}
+<form method="post" enctype="multipart/form-data" class="bg-white p-6 rounded-xl shadow max-w-2xl">
+  {% csrf_token %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm text-gray-600">Name</label>
+      {{ form.name|add_class:input_classes }}
+    </div>
+    <div>
+      <label class="text-sm text-gray-600">Email</label>
+      {{ form.email|add_class:input_classes }}
+    </div>
+    <div>
+      <label class="text-sm text-gray-600">Phone</label>
+      {{ form.phone|add_class:input_classes }}
+    </div>
+    <div>
+      <label class="text-sm text-gray-600">Website</label>
+      {{ form.website|add_class:input_classes }}
+    </div>
+    <div class="sm:col-span-2">
+      <label class="text-sm text-gray-600">Logo</label>
+      {{ form.logo }}
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <button class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">Save</button>
+    <a href="{% url 'inventory:supplier_list' %}" class="ml-2 text-gray-500 hover:underline">Cancel</a>
+  </div>
+</form>
+{% endwith %}
+
+{% endblock %}

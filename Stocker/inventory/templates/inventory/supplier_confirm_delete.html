@@ -1,0 +1,25 @@
+{% extends "main/base.html" %}
+{% block title %}Delete Supplier{% endblock %}
+{% block content %}
+<div class="flex justify-center items-center h-[80vh]">
+  <div class="bg-white p-10 rounded-2xl text-center shadow-lg w-full max-w-2xl">
+    <h1 class="text-3xl font-bold text-red-500 mb-6">Delete Supplier</h1>
+    <p class="text-lg mb-6">
+      Are you sure you want to delete 
+      <strong class="text-gray-800">{{ supplier.name }}</strong>?
+    </p>
+    <form method="post" class="mt-8 flex gap-6 justify-center">
+      {% csrf_token %}
+      <button class="bg-red-500 hover:bg-red-600 text-white px-8 py-3 rounded-lg text-lg shadow">
+        Delete
+      </button>
+      <a href="{% url 'inventory:supplier_detail' supplier.pk %}" 
+         class="px-8 py-3 bg-white border rounded-lg hover:bg-pink-50 text-lg shadow">
+        Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+
