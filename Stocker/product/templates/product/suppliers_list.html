@@ -1,0 +1,230 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Suppliers{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid dashboard-container d-flex">
+  <nav class="sidebar text-white rounded-3 me-4 d-flex flex-column" style="min-width: 220px;">
+    {% if request.user.is_authenticated %}
+    <div class="p-3 border-bottom">
+      <span class="text-white">
+        Welcome, <strong>{{ request.user.username }}</strong>
+      </span>
+    </div>
+    {% endif %}
+
+  
+    <ul class="nav nav-pills flex-column gap-2 flex-grow-1 mt-3">
+      <li class="nav-item">
+        <a href="{% url 'main:dashboard_view' %}" class="nav-link text-white rounded-3 px-3 py-2">
+          <i class="bi bi-bar-chart-fill me-2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'product:products_list_view' %}" class="nav-link text-white rounded-3 px-3 py-2">
+          <i class="bi bi-box-seam me-2"></i> Products
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'product:categories_list_view' %}" class="nav-link text-white rounded-3 px-3 py-2">
+          <i class="bi bi-tags-fill me-2"></i> Categories
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'product:suppliers_list_view' %}" class="nav-link text-white rounded-3 px-3 py-2">
+          <i class="bi bi-truck me-2"></i> Suppliers
+        </a>
+      </li>
+    </ul>
+
+    <div class="mt-auto p-3 border-top">
+      <a href="{% url 'main:logout_view' %}" class="nav-link text-white rounded-3 px-3 py-2">
+        <i class="bi bi-box-arrow-right me-2"></i> Logout
+      </a>
+    </div>
+  </nav>
+
+  <main class="main-content flex-grow-1 p-4">
+     {% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+ {% endif %}
+
+    <h2 class="mb-4 ">Suppliers List</h2>
+
+    <div class="mb-3 d-flex justify-content-between align-items-center">
+      {% if perms.product.add_supplier %}
+         <a href="{% url 'product:add_supplier_view' %}" class="btn btn-primary rounded-3">Add New Supplier</a>
+       {% endif %}
+      <form method="GET" class="d-flex " role="search">
+        <input
+          class="form-control me-2 rounded-3"
+          type="search"
+          name="q"
+          placeholder="Search suppliers..."
+          value="{{ request.GET.q|default:'' }}"
+          aria-label="Search"
+        />
+        <button class="btn btn-outline-secondary rounded-3" type="submit">Search</button>
+      </form>
+    </div>
+
+    <table class="table table-hover table-striped align-middle">
+  <thead class="table-light">
+    <tr>
+      <th scope="col" style="width: 5%;">#</th>
+      <th scope="col" style="width: 25%;">Name</th>
+      <th scope="col" style="width: 30%;">Email</th>
+      <th scope="col" style="width: 20%;">Phone</th>
+      <th scope="col" style="width: 20%;">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for supplier in suppliers %}
+    <tr>
+      <th scope="row">{{ forloop.counter }}</th>
+     <td>
+  <a href="{% url 'product:supplier_detail_view' supplier.id %}" 
+     style="color: #5a2a83; text-decoration: none; font-weight: 500;">
+    {{ supplier.name }}
+  </a>
+</td>
+      <td>
+        <a href="mailto:{{ supplier.email }}" style="color: #5a2a83; text-decoration: none;">
+  {{ supplier.email }}
+</a>
+      </td>
+      <td>{{ supplier.phone }}</td>
+      <td>
+        {% if perms.product.change_supplier %}
+        <a href="{% url 'product:update_supplier_view' supplier.id %}" class="btn btn-sm me-1 p-1" title="Edit">
+          <span class="material-symbols-outlined" style="color: rgb(64, 41, 116); font-size: 1.2rem; vertical-align: middle;">
+            edit_square
+          </span>
+        </a>
+        {% endif %}
+        {% if perms.product.delete_category %}
+        <button
+          type="button"
+          class="btn btn-sm p-1 text-danger"
+          data-bs-toggle="modal"
+          data-bs-target="#deleteSupplierModal"
+          data-supplier-id="{{ supplier.id }}"
+          data-supplier-name="{{ supplier.name }}"
+          title="Delete"
+        >
+          <span class="material-symbols-outlined" style="font-size: 1.2rem; vertical-align: middle;">
+            delete
+          </span>
+        </button>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5" class="text-center text-muted">No suppliers found.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+     {% if is_paginated %}
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
+      <a class="page-link text-secondary" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_supplier %}&supplier={{ selected_supplier }}{% endif %}">Previous</a>
+    </li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link text-secondary">Previous</span></li>
+    {% endif %}
+
+    {% for num in paginator.page_range %}
+      {% if page_obj.number == num %}
+        <li class="page-item active" aria-current="page"><span class="page-link bg-secondary text-white border border-secondary">{{ num }}</span></li>
+      {% else %}
+        <li class="page-item"><a class="page-link text-secondary" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_supplier %}&supplier={{ selected_supplier }}{% endif %}">{{ num }}</a></li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+    <li class="page-item">
+      <a class="page-link text-secondary" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_supplier %}&supplier={{ selected_supplier }}{% endif %}">Next</a>
+    </li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link text-secondary">Next</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+  </main>
+</div>
+
+
+<div
+  class="modal fade"
+  id="deleteSupplierModal"
+  tabindex="-1"
+  aria-labelledby="deleteSupplierModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <form method="POST" id="deleteSupplierForm">
+      {% csrf_token %}
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteSupplierModalLabel">Delete Supplier</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong id="supplierName"></strong>?
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cancel
+          </button>
+          <button type="submit" class="btn" style="background-color: #674f6a; color: white; border: none;">Delete</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const deleteSupplierModal = document.getElementById('deleteSupplierModal');
+  const deleteSupplierForm = document.getElementById('deleteSupplierForm');
+  const supplierNameSpan = document.getElementById('supplierName');
+
+  deleteSupplierModal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+    const supplierId = button.getAttribute('data-supplier-id');
+    const supplierName = button.getAttribute('data-supplier-name');
+
+    supplierNameSpan.textContent = supplierName;
+    deleteSupplierForm.action = "{% url 'product:delete_supplier_view' 0 %}".replace('0', supplierId);
+  });
+</script>
+{% endblock %}

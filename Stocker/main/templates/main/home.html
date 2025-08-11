@@ -1,0 +1,33 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% block title %}Home - ScentStock{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center flex-column text-center" style="min-height: 85vh;">
+
+  {% if messages %}
+    <div class="w-100" style="max-width: 500px;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <h1>Welcome to ScentStock</h1>
+  <p class="lead">Effortlessly manage your perfume inventory, suppliers, and stock levels.</p>
+
+  {% if not request.user.is_authenticated %}
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{% url 'main:login_view' %}" class="btn btn-primary rounded-3">Login</a>
+      <a href="{% url 'main:signup_view' %}" class="btn btn-outline-secondary rounded-3">Sign Up</a>
+    </div>
+  {% elif request.user.is_superuser %}
+    <div class="d-flex justify-content-center">
+      <a href="{% url 'main:dashboard_view' %}" class="btn btn-success rounded-3">Go to Dashboard</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
