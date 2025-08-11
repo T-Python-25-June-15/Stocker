@@ -4,27 +4,54 @@
 {% block content %}
 
 <div class="flex justify-between items-center mb-10">
-  <h1 class="text-3xl font-bold text-pink-500"> Products Overview</h1>
-  <div class="flex items-center gap-2">
-    {% if perms.inventory.delete_product %}
-      <a href="{% url 'inventory:products_csv_export' %}"
-         class="bg-white border px-4 py-2 rounded-lg shadow hover:bg-pink-50 transition text-sm">
-        ⬇ Export CSV
-      </a>
-      <a href="{% url 'inventory:products_csv_import' %}"
-         class="bg-white border px-4 py-2 rounded-lg shadow hover:bg-pink-50 transition text-sm">
-        ⬆ Import CSV
-      </a>
-    {% endif %}
-  
-    {% if perms.inventory.add_product %}
-      <a href="{% url 'inventory:product_add' %}" class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition">
-        + Add Product
-      </a>
-    {% endif %}
-  </div>
+  <h1 class="text-3xl font-bold text-pink-500">Products Overview</h1>
 
+  <div class="relative group">
+    <button 
+      onclick="document.getElementById('actionMenu').classList.toggle('hidden')" 
+      class="bg-pink-400 hover:bg-pink-500 text-white px-5 py-2 rounded-lg shadow transition flex items-center gap-2">
+      <span class="material-icons text-white">add</span>
+      Add Product
+    </button>
+
+    <div id="actionMenu" 
+         class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border z-20 overflow-hidden">
+      <div class="py-1 text-sm">
+
+        {% if perms.inventory.add_product %}
+        <a href="{% url 'inventory:product_add' %}" class="flex items-center gap-2 px-4 py-2 hover:bg-pink-50">
+          <span class="material-icons text-pink-500">post_add</span>
+          Add single product
+        </a>
+        {% endif %}
+
+        {% if perms.inventory.delete_product %}
+        <a href="{% url 'inventory:products_csv_import' %}" class="flex items-center gap-2 px-4 py-2 hover:bg-pink-50">
+          <span class="material-icons text-pink-500">file_upload</span>
+          Import from CSV
+        </a>
+        <a href="{% url 'inventory:products_csv_export' %}" class="flex items-center gap-2 px-4 py-2 hover:bg-pink-50">
+          <span class="material-icons text-pink-500">file_download</span>
+          Export all to CSV
+        </a>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('actionMenu');
+    const button = menu.previousElementSibling;
+    if (!menu.contains(e.target) && !button.contains(e.target)) {
+      menu.classList.add('hidden');
+    }
+  });
+</script>
+
+
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
   <div class="bg-white p-6 rounded-xl shadow hover:shadow-md transition">

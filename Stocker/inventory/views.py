@@ -236,7 +236,7 @@ def category_list(request):
         "total_products": Product.objects.count(),
     }
 
-    paginator = Paginator(categories, 9)
+    paginator = Paginator(categories, 6)
     categories_page = paginator.get_page(request.GET.get("page"))
 
     page_items = list(categories_page)
@@ -352,7 +352,7 @@ def products_csv_export(request):
 
 @login_required
 def products_csv_import(request):
-    # manager only
+    # manager/admin only
     if not request.user.has_perm("inventory.delete_product"):
         messages.warning(request, "Only managers can import products via CSV.")
         return redirect("inventory:product_list")
