@@ -1,0 +1,195 @@
+{% extends 'public_base.html' %}
+{% load static %}
+{% block title %}Welcome to StockMed{% endblock %}
+
+{% block content %}
+<style>
+  /* Base & Layout */
+  .hero-section {
+    position: relative;
+    min-height: 100vh;
+    background-image: url("{% static 'images/hero-med.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+  
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0.65) 100%);
+  }
+  
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: clamp(24px, 5vw, 56px);
+    text-align: center;
+    color: #fff;
+  }
+  
+  /* Text & CTA */
+  .hero-text {
+    max-width: 900px;
+    margin-top: 5rem; /* Pushes the content down from the top */
+    margin-bottom: 2rem;
+  }
+  
+  .hero-heading {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+  }
+  
+  .hero-lead {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    opacity: 0.95;
+    margin: 0 auto;
+  }
+  
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 4rem;
+  }
+  
+  .btn-lg {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    border-radius: 9999px;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+  }
+  
+  .btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+  }
+  
+  .btn-outline-light {
+    border-color: #fff;
+    color: #fff;
+  }
+  
+  .btn-outline-light:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  
+  /* Feature Bar */
+  .feature-bar {
+    position: relative; /* Position relative for normal flow */
+    z-index: 2;
+    margin-top: 5rem; /* Add space between the CTA and the cards */
+  }
+
+  .feature-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  
+  .feature-card {
+    background: rgba(255, 255, 255, 0.9);
+    color: #212529;
+    border-radius: 1rem;
+    box-shadow: 0 1rem 3rem rgba(0,0,0,0.15);
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .feature-card:hover {
+    transform: translateY(-0.5rem);
+    box-shadow: 0 1.5rem 4rem rgba(0,0,0,0.2);
+  }
+  
+  .feature-card h5 {
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+  
+  .feature-card p {
+    margin: 0;
+    opacity: 0.8;
+  }
+  
+  /* Media Queries */
+  @media (max-width: 991px) {
+    .hero-text {
+        margin-top: 2rem;
+    }
+    .feature-bar {
+      margin-top: 2rem;
+      padding-bottom: 4rem;
+    }
+    .feature-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 767px) {
+    .btn-lg {
+      width: 100%;
+    }
+  }
+</style>
+
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1 class="display-5 hero-heading">Smarter Medical Inventory, Fewer Stockouts.</h1>
+      <p class="lead hero-lead">
+        StockMed centralizes medicines, equipment, and consumables with real-time stock,
+        expiry alerts, supplier tracking, and actionable analytics—built for hospitals,
+        clinics, and pharmacies.
+      </p>
+    </div>
+
+    <div class="hero-cta">
+      <a href="{% url 'accounts:login' %}" class="btn btn-success btn-lg">Login</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg">Register</a>
+    </div>
+
+    <div class="feature-bar">
+      <div class="feature-wrap">
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h5>Real-time Inventory</h5>
+            <p>Track quantities, reorder levels, batch numbers, and costs in one place. CSV import/export included.</p>
+          </div>
+          <div class="feature-card">
+            <h5>Expiry & Low-Stock Alerts</h5>
+            <p>Automated emails and dashboard badges warn you before items expire or fall below thresholds.</p>
+          </div>
+          <div class="feature-card">
+            <h5>Suppliers & Insights</h5>
+            <p>Manage supplier links and see category analytics to guide faster, smarter purchasing decisions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
