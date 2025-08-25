@@ -3,13 +3,15 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card shadow-sm product-detail-card">
     {% if product.image %}
-    <img src="{{ product.image.url }}" alt="{{ product.name }}"
- class="card-img-top" style="max-height: 300px; object-fit: cover;">
+    <div class="overflow-hidden">
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+             class="card-img-top product-img-detail">
+    </div>
     {% endif %}
     <div class="card-body">
-        <h3 class="card-title">{{ product.name }}</h3>
+        <h2 class="fw-bold animated-title mb-3">{{ product.name }}</h2>
         <p><strong>Description:</strong> {{ product.description }}</p>
         <p><strong>Quantity:</strong> {{ product.quantity }}</p>
         <p><strong>Expiry Date:</strong> {{ product.expiry_date|date:"Y-m-d" }}</p>
@@ -17,26 +19,90 @@
 
         <p><strong>Suppliers:</strong></p>
         {% if product.suppliers.exists %}
-    <ul>
-    {% for supplier in product.suppliers.all %}
-        <li>{{ supplier.name }}</li>
-    {% endfor %}
-    </ul>
-   {% else %}
-    <p>No suppliers assigned.</p>
-{% endif %}
-        <div class="d-flex gap-2">
-    
-        <a href="{% url 'inventory:update_product_view' product.id %}" class="btn btn-primary">Update</a>
-   
+        <ul>
+            {% for supplier in product.suppliers.all %}
+            <li>{{ supplier.name }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No suppliers assigned.</p>
+        {% endif %}
 
-    {% if request.user.is_superuser %}
-        <a href="{% url 'inventory:delete_product_view' product.id %}" class="btn btn-danger">Delete</a>
-    {% endif %}
-
-    <a href="{% url 'inventory:update_stock_view' product.id %}" class="btn btn-outline-warning">Update Stock</a>
-</div>
-
+        <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'inventory:update_product_view' product.id %}" class="btn btn-animate">Update</a>
+            {% if request.user.is_superuser %}
+            <a href="{% url 'inventory:delete_product_view' product.id %}" class="btn btn-animate btn-danger">Delete</a>
+            {% endif %}
+            <a href="{% url 'inventory:update_stock_view' product.id %}" class="btn btn-animate btn-warning">Update Stock</a>
+        </div>
     </div>
 </div>
+
+<style>
+/* ===== Animated Title ===== */
+.animated-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 6s ease infinite, slideIn 1s ease forwards;
+    opacity: 0;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ===== Product Card ===== */
+.product-detail-card {
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.product-detail-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+}
+
+/* ===== Product Image ===== */
+.product-img-detail {
+    height: 300px;
+    object-fit: cover;
+    transition: transform 0.5s ease, filter 0.5s ease;
+}
+
+.product-detail-card:hover .product-img-detail {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
+
+/* ===== Buttons Animation ===== */
+.btn-animate {
+    transition: all 0.8s ease;
+    background: linear-gradient(45deg, #0d6efd, #6610f2, #0dcaf0);
+    background-size: 200% 200%;
+    color: white !important;
+    border: none;
+}
+.btn-animate:hover {
+    transform: scale(1.15);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    animation: gradientMove 2s linear infinite;
+}
+.btn-animate.btn-danger {
+    background: linear-gradient(45deg, #dc3545, #ff6b6b, #c92a2a);
+}
+.btn-animate.btn-warning {
+    background: linear-gradient(45deg, #ffc107, #ffcd39, #ffb703);
+    color: black !important;
+}
+</style>
 {% endblock %}

@@ -1,9 +1,11 @@
 {% extends 'main/base.html' %}
 {% block title %}Supplier Reports{% endblock %}
+
 {% block content %}
-<h1 style="color: #303972;">Supplier Reports</h1>
-<table class="table">
-    <thead>
+<h1 class="mb-4 fw-bold animated-title"> Supplier Reports</h1>
+
+<table class="table table-bordered table-hover supplier-table">
+    <thead class="table-dark">
         <tr>
             <th>Supplier</th>
             <th>Number of Products</th>
@@ -12,7 +14,7 @@
     </thead>
     <tbody>
         {% for supplier in suppliers %}
-        <tr>
+        <tr class="supplier-row">
             <td>{{ supplier.name }}</td>
             <td>{{ supplier.product_count }}</td>
             <td>{{ supplier.total_qty }}</td>
@@ -20,4 +22,46 @@
         {% endfor %}
     </tbody>
 </table>
+
+<style>
+/* ===== Animated Title ===== */
+.animated-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 6s ease infinite, slideIn 1s ease forwards;
+    opacity: 0;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ===== Table Rows Hover Effect ===== */
+.supplier-table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.supplier-row {
+    transition: transform 0.3s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.supplier-row:hover {
+    transform: translateX(5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    background: linear-gradient(90deg, #0d6efd, #20c997, #ffc107);
+    color: white;
+}
+</style>
 {% endblock %}
