@@ -134,8 +134,10 @@ As an Inventory Manager, I want to export inventory data to CSV files so that I 
 
 
 ## To be provided by you
-- UML link here.
-- wireframe link here.
+### UML: 
+- ![UML image](assets/UML.png)
+### Wireframe:
+[WireFrame image](assets/WireFrame.png)
 
 ## Note:
 - use best practices.
