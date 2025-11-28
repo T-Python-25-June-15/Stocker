@@ -1,0 +1,224 @@
+{% extends 'main/base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block main %}
+<div class="container-fluid py-4">
+  {% if messages %}
+    {% for message in messages %}
+        <div class="alert {{message.tags}} alert-dismissible fade show" role="alert">
+            {{message}}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+  {% endif %}
+  <!-- Top Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm p-3 text-center">
+        <h6>Total Products</h6>
+        <h3 class="fw-bold">{{ stats.total_products }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm p-3 text-center">
+        <h6 class="text-warning">Low Stock Products</h6>
+        <h3 class="fw-bold text-warning">{{ stats.low_stock }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm p-3 text-center">
+        <h6 class="text-danger">Out of Stock</h6>
+        <h3 class="fw-bold text-danger">{{ stats.out_of_stock }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card shadow-sm p-3 text-center">
+        <h6 class="text-success">Total Categories</h6>
+        <h3 class="fw-bold text-success">{{ stats.total_categories }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Low Stock Table -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Low Stock</h6>
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Reorder</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in low_stock_rows %}
+              <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.quantity }}</td>
+                <td>{{ p.reorder_level }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-muted">Nothing low right now.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Expiring Soon Table -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Expiring Soon (30 days)</h6>
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Expiry</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in expiring_rows %}
+              <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.expiry_date|date:"M d, Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-muted">No upcoming expiries.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Recent Activity</h6>
+        <ul class="list-group list-group-flush">
+          {% for r in recent_activity %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ r.name }}</span>
+              <small class="text-muted">{{ r.updated_at|date:"M d, Y H:i" }}</small>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">No recent updates.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <!-- Stock Overview Chart -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Stock Overview</h6>
+        <canvas id="stockOverviewChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Top Products Chart -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Top 6 Products (by Quantity)</h6>
+        <canvas id="topProductsChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Stock Changes Chart -->
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h6>Updates in last 7 days</h6>
+        <canvas id="stockChangesChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <!-- Supplier Performance -->
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+        <h6>Supplier Performance</h6>
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Total Products</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in supplier_perf %}
+              <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.total_products }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-muted">No suppliers yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Notifications (basic examples) -->
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+        <h6>Notifications</h6>
+        <ul class="list-group list-group-flush">
+          {% for p in low_stock_rows %}
+            <li class="list-group-item text-warning">
+              Low stock: {{ p.name }} ({{ p.quantity }}/{{ p.reorder_level }})
+            </li>
+          {% empty %}
+            <li class="list-group-item text-success">All stocks look healthy.</li>
+          {% endfor %}
+          {% for p in expiring_rows %}
+            <li class="list-group-item text-danger">
+              Expires soon: {{ p.name }} ({{ p.expiry_date|date:"M d, Y" }})
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---- Chart data & scripts ---- #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Data from Django
+  const STATUS = {{ chart_status|safe }};
+  const TOP    = {{ chart_top_products|safe }};
+  const DAILY  = {{ chart_daily|safe }};
+
+  // Stock Overview (pie)
+  new Chart(document.getElementById('stockOverviewChart'), {
+    type: 'pie',
+    data: {
+      labels: STATUS.map(x => x.stock_status || 'unknown'),
+      datasets: [{ data: STATUS.map(x => x.total) }]
+    }
+  });
+
+  // Top Products (bar)
+  new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+      labels: TOP.map(x => x.name),
+      datasets: [{ label: 'Qty', data: TOP.map(x => x.quantity) }]
+    },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+
+  // Stock changes (line)
+  new Chart(document.getElementById('stockChangesChart'), {
+    type: 'line',
+    data: {
+      labels: DAILY.map(x => x.label),
+      datasets: [{ label: 'Updates', data: DAILY.map(x => x.count) }]
+    }
+  });
+</script>
+{% endblock %}
