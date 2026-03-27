@@ -1,0 +1,243 @@
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.sidebar {
+    position: fixed;
+    width: 220px;
+    top: 56px;
+    left: 0;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+    padding-top: 1rem;
+    background-color: #f4f4f4;
+    border-right: 1px solid #ddd;
+    transition: transform 0.3s ease-in-out;
+}
+
+.content {
+    margin-left: 220px;
+    padding: 1.5rem;
+    transition: margin-left 0.3s ease-in-out;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #ddd;
+}
+
+.sidebar-header h5 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 12rem;
+}
+
+
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+nav.navbar{
+    height: 56px;
+}
+
+.navbar-toggler{
+    margin-right: 1rem;
+}
+
+
+
+.container-fluid {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+
+
+.login-container{
+    max-width: 400px;
+    width: 100%;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.login-container h1, .card-header h1, h2.display-6{
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #2e7d32;
+}
+
+.container {
+    background-color: transparent !important;
+}
+
+.btn-primary, .btn-success {
+    background-color: #43a047;
+    border-color: #43a047;
+    color: #fff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.btn-outline-primary {
+    color: #2e7d32;
+    border-color: #2e7d32;
+}
+
+.btn-outline-primary:hover {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.btn-outline-warning {
+    color: #ff9800;
+    border-color: #ff9800;
+}
+
+.btn-outline-warning:hover {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.btn-outline-success {
+    color: #43a047;
+    border-color: #43a047;
+}
+
+.btn-outline-success:hover {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.btn-primary:hover, .btn-success:hover{
+    background-color: #388e3c;
+    border-color: #317c35;
+}
+
+.alert{
+    font-size: 0.9rem;
+    border-radius: 8px;
+}
+
+
+
+.card-img-top{
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-title{
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.card-body {
+    background-color: #fafafa;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+    background-color: #43a047;
+    color: #fff;
+    border: none;
+}
+
+input.form-control, textarea.form-control, select.form-select{
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+}
+
+input.form-control:focus, textarea.form-control:focus, select.form-select:focus {
+    border-color: #43a047; 
+    box-shadow: 0 0 0 0.2rem rgba(67, 160, 71, 0.25);
+}
+
+
+.pagination .page-link{
+    border-radius: 8px !important;
+    color: #43a047;
+}
+
+.pagination .page-link:hover{
+    background-color: #e8f5e9 !important;
+    border-color: #c8e6c9;
+    color: #2e7d32;
+}
+
+.pagination .active .page-link{
+    background-color: #43a047;
+    border-color: #43a047;
+}
+
+@media (min-width: 992px) {
+  #sidebar {
+    width: 220px;
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    padding-top: 1rem;
+    background-color: #f4f4f4;
+    border-right: 1px solid #ddd;
+    overflow-y: auto;
+  }
+
+  main.content {
+    margin-left: 220px;
+    padding: 1.5rem;
+  }
+  .navbar .container-fluid {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+}
+
+main.content {
+  margin-left: 0;
+  padding: 1rem;
+  padding-top: 70px !important;
+}
+
+#sidebar .nav-link{
+    font-weight: 500;
+    color: #333;
+}
+
+#sidebar .nav-link:hover, #sidebar .nav-link.active {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 6px;
+}
+
+#sidebar .material-symbols-outlined {
+    vertical-align: middle;
+    margin-right: 8px;
+    font-size: 1.2rem;
+    color: #43a047;
+}
