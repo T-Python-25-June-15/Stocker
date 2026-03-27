@@ -1,0 +1,87 @@
+{% extends 'main/base.html' %}
+{% block title %}Low Stock Report{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold animated-title">📉 Low Stock Report</h2>
+
+{% if products %}
+<table class="table table-bordered table-hover low-stock-table">
+    <thead class="table-dark">
+        <tr>
+            <th>Product Name</th>
+            <th>Quantity</th>
+            <th>Category</th>
+            <th>Suppliers</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr class="stock-row {% if product.quantity <= 2 %}out-stock{% else %}low-stock{% endif %}">
+            <td>{{ product.name }}</td>
+            <td>{{ product.quantity }}</td>
+            <td>{{ product.category.name }}</td>
+            <td>
+                {% for supplier in product.suppliers.all %}
+                    {{ supplier.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    None
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-success">All products have sufficient stock!</div>
+{% endif %}
+
+<style>
+/* ===== Animated Title ===== */
+.animated-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 6s ease infinite, slideIn 1s ease forwards;
+    opacity: 0;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ===== Table Row Gradients ===== */
+.low-stock-table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stock-row {
+    transition: transform 0.3s ease, background 0.5s ease;
+}
+
+.stock-row:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.out-stock {
+    background: linear-gradient(90deg, #dc3545, #ff6b6b);
+    color: white;
+}
+
+.low-stock {
+    background: linear-gradient(90deg, #ffc107, #ffcd39);
+    color: black;
+}
+</style>
+{% endblock %}

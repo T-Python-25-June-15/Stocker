@@ -1,0 +1,237 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Products Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 fw-bold animated-title">📊 Products Dashboard</h1>
+
+<style>
+    /* ===== Animated Title ===== */
+    .animated-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(90deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientMove 6s ease infinite, slideIn 1s ease forwards;
+        opacity: 0;
+    }
+
+    @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    @keyframes slideIn {
+        0% {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+        100% {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+{% if user.is_superuser %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card shadow-lg rounded-3 hover-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Products</h5>
+                <h3>{{ total_products }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-lg rounded-3 hover-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Low Stock Products</h5>
+                <h3>{{ low_stock_count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-lg rounded-3 hover-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Out of Stock Products</h5>
+                <h3>{{ out_of_stock_count }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="max-width: 400px; margin: auto;" class="shadow p-3 rounded-3 bg-white">
+    <canvas id="productsPieChart"></canvas>
+</div>
+{% endif %}
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mt-4">
+    {% for product in products %}
+    <div class="col">
+        <div class="card h-100 shadow-sm product-card">
+            <div class="overflow-hidden">
+                <img src="{{ product.image.url }}" 
+                     class="card-img-top product-img" 
+                     alt="{{ product.name }}">
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold">{{ product.name }}</h5>
+                <p class="text-muted">Category: {{ product.category.name }}</p>
+                <p>
+                    {% if product.quantity == 0 %}
+                        <span class="badge stock-badge out">Out of Stock</span>
+                    {% elif product.quantity < product.low_stock_threshold %}
+                        <span class="badge stock-badge low">Low Stock</span>
+                    {% else %}
+                        <span class="badge stock-badge in">{{ product.quantity }}</span>
+                    {% endif %}
+                </p>
+                <p><strong>{{ product.price }} SAR</strong></p>
+                {% if product.expiry_date %}
+                    <p>Expiry: {{ product.expiry_date }}</p>
+                {% endif %}
+                <p>{{ product.description|truncatechars:100 }}</p>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a href="{% url 'inventory:product_detail_view' product.id %}" class="btn btn-sm btn-animate">View</a>
+                <a href="{% url 'inventory:update_product_view' product.id %}" class="btn btn-sm btn-animate">Edit</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'inventory:delete_product_view' product.id %}" class="btn btn-sm btn-animate">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="d-flex justify-content-center mt-4 gap-2">
+    {% if products.has_previous %}
+        <a class="btn btn-outline-secondary btn-animate" href="?page={{ products.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span class="btn btn-outline-primary disabled">Page {{ products.number }}</span>
+    {% if products.has_next %}
+        <a class="btn btn-outline-secondary btn-animate" href="?page={{ products.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+
+<div class="d-flex justify-content-end mt-3">
+    <a href="{% url 'inventory:create_product_view' %}" class="btn btn-lg shadow-sm btn-animate">➕ Add Product</a>
+</div>
+
+<style>
+    /* ===== Gradient Animation ===== */
+    @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    
+    /* ===== Stats Cards ===== */
+.stat-card {
+    background: linear-gradient(45deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+    background-size: 400% 400%;
+    color: white;
+    border: none;
+    animation: strongGradient 10s ease infinite;
+    font-weight: bold;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+@keyframes strongGradient {
+    0% { background-position: 0% 50%; }
+    25% { background-position: 50% 100%; }
+    50% { background-position: 100% 50%; }
+    75% { background-position: 50% 0%; }
+    100% { background-position: 0% 50%; }
+}
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        transition: 0.3s;
+    }
+
+    /* ===== Product Cards ===== */
+    .product-card {
+        transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.6s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef, #dee2e6);
+        background-size: 300% 300%;
+        animation: gradientMove 3s ease infinite;
+    }
+
+    /* ===== Product Image Effect ===== */
+    .product-img {
+        height: 200px;
+        object-fit: cover;
+        transition: transform 0.5s ease, filter 0.5s ease;
+    }
+    .product-card:hover .product-img {
+        transform: scale(1.08);
+        filter: brightness(1.1);
+    }
+
+    /* ===== Buttons Animation ===== */
+    .btn-animate {
+        transition: all 1s ease;
+        background: linear-gradient(45deg, #0d6efd, #6610f2, #0dcaf0);
+        background-size: 200% 200%;
+        color: white !important;
+        border: none;
+    }
+    .btn-animate:hover {
+        transform: scale(1.20);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+        animation: gradientMove 2s linear infinite;
+    }
+
+    /* ===== Badges Animation ===== */
+    .stock-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: white;
+        background-size: 300% 300%;
+        animation: gradientMove 5s ease infinite;
+    }
+    .stock-badge.out {
+        background: linear-gradient(45deg, #dc3545, #ff6b6b, #c92a2a);
+    }
+    .stock-badge.low {
+        background: linear-gradient(45deg, #ffc107, #ffcd39, #ffb703);
+        color: black;
+    }
+    .stock-badge.in {
+        background: linear-gradient(45deg, #198754, #20c997, #0d6efd);
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('productsPieChart');
+    const chartData = {
+        labels: JSON.parse('{{ pie_labels|escapejs }}'),
+        datasets: [{
+            label: 'Top Products by Quantity',
+            data: JSON.parse('{{ pie_values|escapejs }}'),
+            backgroundColor: ['#198754','#0d6efd','#ffc107','#dc3545','#6c757d']
+        }]
+    };
+    new Chart(ctx, {
+        type: 'pie',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+{% endblock %}

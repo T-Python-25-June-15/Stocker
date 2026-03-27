@@ -1,0 +1,94 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<h1 class="mb-4 fw-bold animated-title"> Suppliers</h1>
+
+<a href="{% url 'inventory:create_supplier_view' %}" class="btn btn-lg shadow-sm btn-animate mb-4">➕ Add Supplier</a>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+{% for supplier in suppliers %}
+  <div class="col">
+    <div class="card h-100 shadow-sm supplier-card">
+      <div class="overflow-hidden">
+        <img src="{{ supplier.logo.url }}" 
+             class="card-img-top supplier-img" 
+             alt="{{ supplier.name }}">
+      </div>
+      <div class="card-body">
+        <h5 class="fw-bold">{{ supplier.name }}</h5>
+        <p>Email: {{ supplier.email }}</p>
+        <p>Phone: {{ supplier.phone }}</p>
+        <div class="d-flex gap-2 mt-2">
+          <a href="{% url 'inventory:supplier_detail_view' supplier.id %}" class="btn btn-sm btn-animate">View</a>
+          <a href="{% url 'inventory:update_supplier_view' supplier.id %}" class="btn btn-sm btn-animate">Edit</a>
+          <a href="{% url 'inventory:delete_supplier_view' supplier.id %}" class="btn btn-sm btn-animate">Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<style>
+/* ===== Animated Title ===== */
+.animated-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #0d6efd, #6610f2, #20c997, #ffc107, #dc3545);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 6s ease infinite, slideIn 1s ease forwards;
+    opacity: 0;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(-30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* ===== Supplier Cards ===== */
+.supplier-card {
+    transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.6s ease;
+    border-radius: 10px;
+}
+.supplier-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef, #dee2e6);
+    background-size: 300% 300%;
+    animation: gradientMove 3s ease infinite;
+}
+
+/* ===== Supplier Image Effect ===== */
+.supplier-img {
+    height: 150px;
+    object-fit: cover;
+    transition: transform 0.5s ease, filter 0.5s ease;
+}
+.supplier-card:hover .supplier-img {
+    transform: scale(1.08);
+    filter: brightness(1.1);
+}
+
+/* ===== Buttons Animation ===== */
+.btn-animate {
+    transition: all 1s ease;
+    background: linear-gradient(45deg, #0d6efd, #6610f2, #0dcaf0);
+    background-size: 200% 200%;
+    color: white !important;
+    border: none;
+}
+.btn-animate:hover {
+    transform: scale(1.2);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    animation: gradientMove 2s linear infinite;
+}
+</style>
+{% endblock %}
