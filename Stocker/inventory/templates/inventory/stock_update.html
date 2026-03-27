@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Stock{% endblock %}
+
+{% block fileStyle %}
+<link rel="stylesheet" href="{% static 'css/add_product.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container my-5 p-5 rounded-4">
+
+    <h2 class="text-center fw-bold mb-4">Update Stock Quantity</h2>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Product:</label>
+                <p class="form-control bg-light">{{ product.name }}</p>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Current Quantity:</label>
+                <p class="form-control bg-light">{{ product.quantity_in_stock }}</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+
+                <div class="mb-4">
+                    <label for="id_movement_type" class="form-label fw-bold">Movement Type</label>
+                    <select name="movement_type" id="id_movement_type" class="form-control bg-light rounded-3" required>
+                        {% for value, label in form.movement_type.field.choices %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+ 
+                <div class="mb-4">
+                    <label for="id_quantity" class="form-label fw-bold">New Quantity</label>
+                    <input type="number" name="quantity" id="id_quantity" min="0"
+                           class="form-control bg-light rounded-3"
+                           placeholder="Enter the new quantity" required>
+                </div>
+
+  
+                <div class="mb-4">
+                    <label for="id_reason" class="form-label fw-bold">Reason</label>
+                    <textarea name="reason" id="id_reason" rows="3"
+                              class="form-control bg-light rounded-3"
+                              placeholder="Enter the reason (optional)"></textarea>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold fs-5">
+                        Update Stock <span class="ms-2">&rarr;</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,258 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400..700;1,400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Colors */
+:root {
+    --primary-color: #2563eb;
+    --success-color: #16a34a;
+    --info-color: #0891b2;
+    --danger-color: #dc2626;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.08);
+}
+
+body{
+    min-height: 100vh;
+    font-family: "Arimo", sans-serif;
+}
+
+
+.notification-badge {
+    font-size: 0.9rem;       
+    padding: 4px 7px;         
+    line-height: 1;
+}
+
+
+
+.top-side{
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: row;
+}
+
+.right-father{
+    width: 100%;
+}
+
+
+/* Side Bar */
+
+.top-side .side-bar{
+    background: linear-gradient(to bottom, rgb(238, 238, 238), white);
+    width: 230px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 30px;
+    padding-bottom: 30px;
+    border-right: 1px solid lightgray;
+}
+
+.top-side .side-bar a {
+    color: black;
+    text-decoration: none;
+}
+
+.top-side .side-bar a h4 {
+    margin-bottom: 50px;
+    font-size: 37px;
+    margin-left: 20px;
+    margin-right: 20px;
+    transition: 0.4s;
+    text-align: center;
+    font-family: "Archivo Black", sans-serif;
+    text-shadow: 0px 2px 2px rgba(0, 0, 0, 0.1);
+    color: #314e47;
+}
+
+.top-side .side-bar a h4 .fa-cubes {
+    color: #538076;
+    
+}
+
+.top-side .side-bar a h4:hover{
+    transform: scale(1.05);
+    color: #314e47;
+
+}
+
+.top-side .side-bar .nav-link{
+    width: 100%;
+    font-size: 18px;
+    padding: 10px 10px;
+    display: flex;
+    align-items: center;
+    color: #314e47;
+    width: 80%;
+    margin-left: 20px;
+
+}
+
+.top-side .side-bar .nav-link:hover{
+    background-color: #ddeeea;
+    border-radius: 8px;
+}
+
+.top-side .side-bar .nav-link i {
+    padding-right: 20px;
+    padding-left: 10px;
+
+}
+
+
+.top-side .side-bar .nav-link-setting i{
+    padding-right: 20px;
+}
+
+.top-side .side-bar .nav-link-setting{
+    font-size: 18px;
+    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    color: #314e47;
+    margin-left: 20px;
+    width: 80%;
+    transition: 0.4s;
+}
+
+.top-side .side-bar .nav-link-setting:hover{
+    background-color: #ddeeea;
+    border-radius: 8px;
+}
+
+
+.top-side .side-bar .logout-link {
+    color: var(--danger-color);
+    margin-bottom: 30px;
+}
+
+.top-side .side-bar .logout-link:hover {
+    background-color: rgba(220, 38, 38, 0.1); 
+    border-radius: 8px;
+}
+
+/* Top Bar */
+
+.top-side .top-bar{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: 70px;
+    align-items: center;
+    padding-inline: 50px;
+    border-bottom: 1px solid lightgray;
+    background-color: rgb(247, 247, 247);
+}
+
+.top-side .top-bar .left{         
+    width: 100%;  
+}
+
+.top-side .top-bar .left form{
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+}
+
+.top-side .top-bar .left form input{
+    border-radius: 13px;
+    border: 1px solid #314e4761;
+    height: 38px;
+    width: 100%;
+    padding-left: 20px;
+    transition: 0.3s;
+}
+.top-side .top-bar .left form input:focus {
+    outline: none;
+    border: 1px solid #247564; 
+}
+
+
+.top-side .top-bar .right{
+    width: 80px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-left: 30px;
+}
+
+.top-side .top-bar .right .fas{
+    transition: 0.3s;
+    color: #256a5d;
+}
+
+.top-side .top-bar .right .fas:hover{
+    color: #0c352d;
+}
+
+
+
+@media (max-width: 1200px){
+
+    .top-side .top-bar{
+        padding-inline: 20px;
+    }
+
+}
+
+@media (max-width: 768px) {
+  .top-side .side-bar {
+    display: none;
+  }
+
+  .top-side .top-bar .left{
+    width: 90%;
+  }
+   .top-side .top-bar .left form{
+    width: 100%;
+    margin-left: 10px;
+   }
+
+  .top-side .top-bar{
+    width: 100%;
+  }
+
+  .top-side .top-bar .right{
+    width: 60px;
+  }
+
+
+
+
+}
+
+
+
+
+
+
+
+.fade-load {
+  opacity: 0;
+  transform: translateY(15px);
+  animation: fadeLoad 0.8s ease-out forwards;
+}
+
+@keyframes fadeLoad {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
